@@ -528,6 +528,135 @@
       opacity: 1;
       transform: translateY(0);
     }
+
+    /* 보고서 첨부 & 역량 요약 스타일 */
+    .drop-zone {
+      border: 2px dashed #93c5fd;
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 22px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .drop-zone:hover,
+    .drop-zone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .drop-zone-icon {
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    .drop-zone-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: #1e3a8a;
+    }
+
+    .drop-zone-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .file-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      color: #1e40af;
+    }
+
+    .file-chip-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .competency-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .competency-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .competency-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .competency-name {
+      font-weight: 700;
+      font-size: 0.93rem;
+      color: #1e3a8a;
+    }
+
+    .competency-trait {
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #dbeafe;
+      color: #1d4ed8;
+      padding: 2px 9px;
+      border-radius: 9999px;
+    }
+
+    .competency-evidence {
+      font-size: 0.84rem;
+      color: #475569;
+      line-height: 1.55;
+    }
+
+    .extracted-kw-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      color: #166534;
+    }
+
+    .quick-report-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      color: #1e40af;
+    }
   </style>
 </head>
 <body>
@@ -537,7 +666,7 @@
   <header>
     <div class="header-title">
       <h1>🎓 중고등학생 생기부 작성 프로그램</h1>
-      <p>학번, 이름, 핵심 키워드를 입력하면 한글 300~400자 내외의 NEIS 규격 맞춤형 생기부 문구를 작성합니다.</p>
+      <p>학번·이름·키워드 입력 또는 학생 보고서·문서 첨부로 한글 300~400자 내외의 NEIS 규격 생기부 문구를 작성합니다.</p>
     </div>
     <div class="header-badges">
       <button class="badge" id="engine-badge" onclick="toggleApiModal()">
@@ -548,9 +677,10 @@
 
   <!-- 탭 메뉴 -->
   <div class="tab-nav">
-    <button class="tab-btn active" onclick="switchTab('single')">📝 단일 학생 작성</button>
-    <button class="tab-btn" onclick="switchTab('manage')">📋 학생별 작성 기록 목록 (<span id="saved-count">0</span>명)</button>
-    <button class="tab-btn" onclick="switchTab('guide')">💡 생기부 기재 팁 & NEIS 가이드</button>
+    <button class="tab-btn active" data-tab="single" onclick="switchTab('single')">📝 단일 학생 작성</button>
+    <button class="tab-btn" data-tab="report" onclick="switchTab('report')">📄 보고서·문서 역량 요약</button>
+    <button class="tab-btn" data-tab="manage" onclick="switchTab('manage')">📋 학생별 작성 기록 목록 (<span id="saved-count">0</span>명)</button>
+    <button class="tab-btn" data-tab="guide" onclick="switchTab('guide')">💡 생기부 기재 팁 & NEIS 가이드</button>
   </div>
 
   <!-- TAB 1: 단일 작성 화면 -->
@@ -560,6 +690,7 @@
       <div class="card-title">
         <div><span class="step">1</span> 학생 정보 및 키워드 입력</div>
         <div style="display:flex; gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="openReportAnalyzerFromSingle()">📄 보고서 첨부 분석</button>
           <button class="btn btn-outline btn-sm" onclick="resetForm()">초기화</button>
         </div>
       </div>
@@ -719,7 +850,169 @@
     </div>
   </div>
 
-  <!-- TAB 2: 목록 관리 화면 -->
+  <!-- TAB 2: 보고서·문서 역량 요약 화면 -->
+  <div id="tab-report" class="main-grid" style="display: none;">
+    <!-- 좌측: 파일 첨부 및 보고서 원문 -->
+    <div class="card">
+      <div class="card-title">
+        <div><span class="step">1</span> 학생 보고서 · 문서 첨부</div>
+        <button class="btn btn-outline btn-sm" onclick="resetReportAnalyzer()">초기화</button>
+      </div>
+
+      <!-- 예시 보고서 퀵 버튼 -->
+      <div>
+        <span style="font-size:0.8rem; color:var(--text-muted); margin-right:6px;">예시 보고서:</span>
+        <span class="sample-pill" onclick="loadSampleReport('korean')">국어 문학비평 보고서</span>
+        <span class="sample-pill" onclick="loadSampleReport('social')">사회 탐구 보고서</span>
+        <span class="sample-pill" onclick="loadSampleReport('reflection')">독후·활동 성찰문</span>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="reportStudentId" class="required">학번</label>
+          <input type="text" id="reportStudentId" placeholder="예: 10315" value="10315">
+        </div>
+        <div class="form-group">
+          <label for="reportStudentName" class="required">이름</label>
+          <input type="text" id="reportStudentName" placeholder="예: 김민수" value="김민수">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="reportRecordType" class="required">반영 영역</label>
+          <select id="reportRecordType" onchange="toggleReportSubjectField()">
+            <option value="subject">과목별 세부능력 및 특기사항 (세특)</option>
+            <option value="behavior">행동특성 및 종합의견 (행특)</option>
+            <option value="career">진로활동 (창체)</option>
+            <option value="club">동아리활동 (창체)</option>
+            <option value="autonomous">자율활동 (창체)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="reportSubjectName">과목명 / 활동명</label>
+          <input type="text" id="reportSubjectName" placeholder="예: 국어, 통합사회, 독서토론 등" value="국어">
+        </div>
+      </div>
+
+      <!-- 드래그 앤 드롭 파일 첨부 영역 -->
+      <div class="form-group">
+        <label>보고서 / 활동 문서 파일 첨부</label>
+        <div class="drop-zone" id="reportDropZone" onclick="document.getElementById('reportFileInput').click()">
+          <div class="drop-zone-icon">📎</div>
+          <div class="drop-zone-title">여기를 클릭하거나 파일을 끌어다 놓으세요</div>
+          <div class="drop-zone-sub">
+            지원 형식: <strong>.txt, .docx (워드), .hwpx (한글 표준문서), .pdf, .md, .csv</strong>
+          </div>
+          <input type="file" id="reportFileInput" accept=".txt,.md,.csv,.docx,.hwpx,.pdf,.hwp" style="display:none;" onchange="handleReportFileSelect(event)">
+        </div>
+        <div id="attachedFileChip" class="file-chip" style="display: none;">
+          <div class="file-chip-info">
+            <span>📄</span>
+            <span id="attachedFileName">파일명.docx</span>
+            <span id="attachedFileMeta" style="font-weight:400; color:#475569;">(0자)</span>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" style="padding:2px 8px; font-size:0.78rem;" onclick="clearAttachedFile()">파일 제거</button>
+        </div>
+      </div>
+
+      <!-- 추출된 텍스트 및 직접 붙여넣기 -->
+      <div class="form-group">
+        <label for="reportRawText" class="required">보고서 · 문서 본문 (첨부 시 자동 추출 / 직접 붙여넣기 가능)</label>
+        <textarea id="reportRawText" style="min-height: 170px;" placeholder="파일을 첨부하면 본문이 이곳에 자동으로 채워집니다. 구버전 .hwp 등 파일에서 복사한 보고서 내용을 직접 붙여넣으셔도 됩니다."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="reportFocus">요약 초점 설정</label>
+        <select id="reportFocus">
+          <option value="balanced">균형 요약 (행동 특성 + 핵심 역량 + 구체적 활동 근거)</option>
+          <option value="behavior">행동 특성 · 태도 및 인성 중심 (행특용)</option>
+          <option value="academic">학업 · 탐구 역량 및 문제해결력 중심 (세특용)</option>
+          <option value="critical">비판적 사고 · 문학적 비평 및 논리력 중심</option>
+        </select>
+      </div>
+
+      <button class="btn btn-primary" onclick="analyzeAttachedReport()" style="font-size: 1.05rem; padding: 13px;">
+        🔍 행동 특성 · 역량 드러나게 요약하기
+      </button>
+    </div>
+
+    <!-- 우측: 역량 분석 및 생기부 요약 결과 -->
+    <div class="card">
+      <div class="card-title">
+        <div><span class="step">2</span> 행동 특성 · 역량 분석 및 생기부 요약</div>
+        <span style="font-size: 0.85rem; font-weight: normal; color: var(--text-muted);" id="report-student-badge">
+          학번: 10315 / 이름: 김민수
+        </span>
+      </div>
+
+      <div class="result-container">
+        <!-- 탐지된 행동 특성 & 핵심 역량 카드 -->
+        <div>
+          <div style="font-size:0.88rem; font-weight:700; color:var(--text-main); margin-bottom:8px;">
+            📌 문서에서 포착된 행동 특성 및 핵심 역량
+          </div>
+          <div class="competency-list" id="reportCompetencyList">
+            <div style="background:#f8fafc; border:1px dashed var(--border); border-radius:8px; padding:18px; text-align:center; color:var(--text-muted); font-size:0.88rem;">
+              좌측에 학생 보고서를 첨부하거나 본문을 입력한 후 <strong>[행동 특성 · 역량 드러나게 요약하기]</strong> 버튼을 누르면, 문서 속 구체적 근거와 함께 학생의 행동 특성·역량이 분석됩니다.
+            </div>
+          </div>
+        </div>
+
+        <!-- 추출 키워드 -->
+        <div class="extracted-kw-box" id="reportExtractedKwBox" style="display: none;">
+          <strong>🏷️ 자동 추출 키워드:</strong>
+          <span id="reportExtractedKeywords"></span>
+        </div>
+
+        <!-- 생기부 기재용 300~400자 요약 초안 통계 -->
+        <div class="stats-bar">
+          <div class="stat-item">
+            <span class="stat-label">공백 포함 글자 수</span>
+            <span class="stat-value" id="report-char-count">0자</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">공백 제외 글자 수</span>
+            <span class="stat-value" id="report-char-no-space-count">0자</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">NEIS 바이트 (Byte)</span>
+            <span class="stat-value" id="report-byte-count">0 Byte</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">300~400자 판정</span>
+            <span class="stat-value" id="report-status-badge" style="font-size:0.92rem;">대기</span>
+          </div>
+        </div>
+
+        <div class="form-group" style="flex:1;">
+          <label for="reportSummaryDraft">생기부 기재용 요약 문안 (300~400자 편집 가능)</label>
+          <textarea id="reportSummaryDraft" class="result-editor" style="min-height: 200px;" placeholder="보고서의 내용과 학생의 행동 특성·역량이 드러나도록 정리된 300~400자 생기부 문안이 이곳에 생성됩니다."></textarea>
+        </div>
+
+        <!-- 액션 버튼 -->
+        <div class="action-row">
+          <button class="btn btn-success" onclick="copyReportSummary()">
+            📋 NEIS 복사하기
+          </button>
+          <button class="btn btn-outline" onclick="adjustReportLength(35)">
+            ➕ 문장 보강 (+35자)
+          </button>
+          <button class="btn btn-outline" onclick="adjustReportLength(-35)">
+            ➖ 축약 정리 (-35자)
+          </button>
+          <button class="btn btn-outline" onclick="sendReportToSingleEditor()">
+            📝 단일 작성 탭으로 보내기
+          </button>
+          <button class="btn btn-primary" onclick="saveReportToRecordList()">
+            💾 목록에 바로 저장
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: 목록 관리 화면 -->
   <div id="tab-manage" class="card" style="display: none;">
     <div class="card-title">
       <div>📋 작성된 학생 생기부 명단</div>
@@ -944,6 +1237,7 @@ document.addEventListener("DOMContentLoaded", () => {
   loadSavedRecords();
   updateKeywordSuggestions();
   generateRecord(); // 첫 로드 시 기본 예시로 1회 생성
+  initReportDropZone();
 
   const savedKey = localStorage.getItem("GEMINI_API_KEY");
   if (savedKey) {
@@ -954,6 +1248,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // 실시간 글자수 계산 이벤트
   document.getElementById("resultText").addEventListener("input", updateStats);
+  document.getElementById("reportSummaryDraft").addEventListener("input", updateReportStats);
 });
 
 // 추천 키워드 태그 업데이트
@@ -1026,16 +1321,29 @@ function loadSample(type) {
 
 // 탭 전환
 function switchTab(tabId) {
-  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-  document.querySelectorAll(".tab-btn")[tabId === 'single' ? 0 : tabId === 'manage' ? 1 : 2].classList.add("active");
+  document.querySelectorAll(".tab-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.tab === tabId);
+  });
 
   document.getElementById("tab-single").style.display = tabId === 'single' ? 'grid' : 'none';
+  document.getElementById("tab-report").style.display = tabId === 'report' ? 'grid' : 'none';
   document.getElementById("tab-manage").style.display = tabId === 'manage' ? 'flex' : 'none';
   document.getElementById("tab-guide").style.display = tabId === 'guide' ? 'flex' : 'none';
 
   if (tabId === 'manage') {
     renderRecordsTable();
   }
+}
+
+// 단일 작성 탭에서 보고서 분석 탭으로 학생 정보 동기화 이동
+function openReportAnalyzerFromSingle() {
+  document.getElementById("reportStudentId").value = document.getElementById("studentId").value;
+  document.getElementById("reportStudentName").value = document.getElementById("studentName").value;
+  document.getElementById("reportRecordType").value = document.getElementById("recordType").value;
+  document.getElementById("reportSubjectName").value = document.getElementById("subjectName").value;
+  toggleReportSubjectField();
+  updateReportStudentBadge();
+  switchTab('report');
 }
 
 // NEIS 바이트 계산 함수 (한글 3바이트, 영숫자/기호 1바이트, 줄바꿈 2바이트)
@@ -1055,45 +1363,70 @@ function calculateNeisBytes(text) {
   return bytes;
 }
 
-// 글자 수 및 바이트 실시간 통계 업데이트
-function updateStats() {
-  const text = document.getElementById("resultText").value;
+// 글자 수 및 바이트 실시간 통계 공용 헬퍼
+function renderTextStats(text, ids) {
   const charWithSpaces = text.length;
   const charNoSpaces = text.replace(/\s/g, '').length;
   const bytes = calculateNeisBytes(text);
 
-  document.getElementById("char-count").textContent = `${charWithSpaces}자`;
-  document.getElementById("char-no-space-count").textContent = `${charNoSpaces}자`;
-  document.getElementById("byte-count").textContent = `${bytes} Byte`;
+  document.getElementById(ids.charCount).textContent = `${charWithSpaces}자`;
+  document.getElementById(ids.charNoSpace).textContent = `${charNoSpaces}자`;
+  document.getElementById(ids.byteCount).textContent = `${bytes} Byte`;
 
-  const statusBadge = document.getElementById("status-badge");
-  const progressFill = document.getElementById("char-progress");
+  const statusBadge = document.getElementById(ids.statusBadge);
+  const progressFill = ids.progressFill ? document.getElementById(ids.progressFill) : null;
 
-  // 프로그레스 바 비율 계산 (500자 기준 100%)
-  const percentage = Math.min(100, Math.round((charWithSpaces / 500) * 100));
-  progressFill.style.width = `${percentage}%`;
-
-  if (charWithSpaces === 0) {
-    statusBadge.textContent = "입력 대기";
-    statusBadge.className = "stat-value";
-    progressFill.style.backgroundColor = "var(--primary)";
-  } else if (charWithSpaces >= 300 && charWithSpaces <= 400) {
-    statusBadge.textContent = "🎯 최적 분량 (300~400자)";
-    statusBadge.className = "stat-value ok";
-    progressFill.style.backgroundColor = "var(--success)";
-  } else if (charWithSpaces >= 270 && charWithSpaces <= 430) {
-    statusBadge.textContent = "✅ 적정 허용 범위";
-    statusBadge.className = "stat-value ok";
-    progressFill.style.backgroundColor = "var(--success)";
-  } else if (charWithSpaces < 270) {
-    statusBadge.textContent = "⚠️ 분량 다소 부족";
-    statusBadge.className = "stat-value warn";
-    progressFill.style.backgroundColor = "var(--warning)";
-  } else {
-    statusBadge.textContent = "⚠️ 분량 다소 초과";
-    statusBadge.className = "stat-value warn";
-    progressFill.style.backgroundColor = "var(--warning)";
+  if (progressFill) {
+    const percentage = Math.min(100, Math.round((charWithSpaces / 500) * 100));
+    progressFill.style.width = `${percentage}%`;
   }
+
+  let statusText = "입력 대기";
+  let statusClass = "stat-value";
+  let fillColor = "var(--primary)";
+
+  if (charWithSpaces >= 300 && charWithSpaces <= 400) {
+    statusText = "🎯 최적 분량 (300~400자)";
+    statusClass = "stat-value ok";
+    fillColor = "var(--success)";
+  } else if (charWithSpaces >= 270 && charWithSpaces <= 430) {
+    statusText = "✅ 적정 허용 범위";
+    statusClass = "stat-value ok";
+    fillColor = "var(--success)";
+  } else if (charWithSpaces > 0 && charWithSpaces < 270) {
+    statusText = "⚠️ 분량 다소 부족";
+    statusClass = "stat-value warn";
+    fillColor = "var(--warning)";
+  } else if (charWithSpaces > 430) {
+    statusText = "⚠️ 분량 다소 초과";
+    statusClass = "stat-value warn";
+    fillColor = "var(--warning)";
+  }
+
+  statusBadge.textContent = statusText;
+  statusBadge.className = statusClass;
+  if (progressFill) {
+    progressFill.style.backgroundColor = fillColor;
+  }
+}
+
+function updateStats() {
+  renderTextStats(document.getElementById("resultText").value, {
+    charCount: "char-count",
+    charNoSpace: "char-no-space-count",
+    byteCount: "byte-count",
+    statusBadge: "status-badge",
+    progressFill: "char-progress"
+  });
+}
+
+function updateReportStats() {
+  renderTextStats(document.getElementById("reportSummaryDraft").value, {
+    charCount: "report-char-count",
+    charNoSpace: "report-char-no-space-count",
+    byteCount: "report-byte-count",
+    statusBadge: "report-status-badge"
+  });
 }
 
 // 생기부 문안 생성 메인 컨트롤러
@@ -1230,17 +1563,17 @@ function regenerateVariant() {
   generateRecord();
 }
 
-// 분량 늘리기/줄이기
-function adjustLength(delta) {
-  let text = document.getElementById("resultText").value.trim();
+// 분량 늘리기/줄이기 공용 헬퍼
+function adjustLengthForEditor(textareaId, delta, onUpdate) {
+  let text = document.getElementById(textareaId).value.trim();
   if (!text) return;
 
   if (delta > 0) {
     const supplementals = [
-      " 주어진 과제에 대해 단순히 정답을 찾는 데 그치지 않고, 다양한 관점에서 검토하고 검증하는 학업적 끈기가 돋보임.",
-      " 모둠 활동 시 동료 학습자의 의견을 경청하고 자신의 생각을 명확하게 전달하여 상호 발전적인 학습 분위기를 조성함.",
-      " 배움의 전 과정에서 성실함과 진정성을 바탕으로 끊임없이 노력하며 지속적인 성장을 증명함.",
-      " 과제 해결 후에도 스스로 개선점을 되돌아보며 한 단계 더 발전된 방안을 모색하는 자기성찰 태도가 우수함."
+      "주어진 과제에 대해 단순히 정답을 찾는 데 그치지 않고, 다양한 관점에서 검토하고 검증하는 학업적 끈기가 돋보임.",
+      "모둠 활동 시 동료 학습자의 의견을 경청하고 자신의 생각을 명확하게 전달하여 상호 발전적인 학습 분위기를 조성함.",
+      "배움의 전 과정에서 성실함과 진정성을 바탕으로 끊임없이 노력하며 지속적인 성장을 증명함.",
+      "과제 해결 후에도 스스로 개선점을 되돌아보며 한 단계 더 발전된 방안을 모색하는 자기성찰 태도가 우수함."
     ];
     const addSentence = supplementals[Math.floor(Math.random() * supplementals.length)];
     text += " " + addSentence;
@@ -1256,13 +1589,16 @@ function adjustLength(delta) {
     }
   }
 
-  document.getElementById("resultText").value = text;
-  updateStats();
+  document.getElementById(textareaId).value = text;
+  onUpdate();
 }
 
-// 클립보드 복사
-function copyResult() {
-  const text = document.getElementById("resultText").value;
+function adjustLength(delta) {
+  adjustLengthForEditor("resultText", delta, updateStats);
+}
+
+// 클립보드 복사 공용 헬퍼
+function copyTextToClipboard(text) {
   if (!text.trim()) {
     alert("복사할 내용이 없습니다. 먼저 문안을 생성해주세요.");
     return;
@@ -1281,17 +1617,18 @@ function copyResult() {
   });
 }
 
-// 학생 목록에 저장
-function saveToRecordList() {
-  const studentId = document.getElementById("studentId").value.trim();
-  const studentName = document.getElementById("studentName").value.trim();
-  const recordType = document.getElementById("recordType").value;
-  const subjectName = document.getElementById("subjectName").value.trim();
-  const keywords = document.getElementById("keywords").value.trim();
-  const content = document.getElementById("resultText").value.trim();
+function copyResult() {
+  copyTextToClipboard(document.getElementById("resultText").value);
+}
 
+// 학생 목록 저장 공용 헬퍼
+function saveRecordEntry({ studentId, studentName, recordType, subjectName, keywords, content }) {
   if (!content) {
     alert("저장할 내용이 없습니다.");
+    return;
+  }
+  if (!studentId || !studentName) {
+    alert("학번과 이름을 입력해주세요.");
     return;
   }
 
@@ -1319,6 +1656,17 @@ function saveToRecordList() {
   localStorage.setItem("STUDENT_RECORDS", JSON.stringify(currentRecords));
   updateRecordCountBadge();
   showToast(`${studentName} 학생의 생기부 기록이 목록에 저장되었습니다!`);
+}
+
+function saveToRecordList() {
+  saveRecordEntry({
+    studentId: document.getElementById("studentId").value.trim(),
+    studentName: document.getElementById("studentName").value.trim(),
+    recordType: document.getElementById("recordType").value,
+    subjectName: document.getElementById("subjectName").value.trim(),
+    keywords: document.getElementById("keywords").value.trim(),
+    content: document.getElementById("resultText").value.trim()
+  });
 }
 
 function loadSavedRecords() {
@@ -1533,6 +1881,767 @@ async function callGeminiApi(apiKey, { studentId, studentName, recordType, subje
   const data = await response.json();
   const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
   return text.replace(/^["']|["']$/g, '');
+}
+
+// =========================================================
+// 보고서 · 문서 첨부 및 행동 특성·역량 요약 엔진
+// =========================================================
+
+let lastReportAnalysis = { keywords: "", competencies: [] };
+
+const SAMPLE_REPORTS = {
+  korean: {
+    studentId: "10315",
+    studentName: "김민수",
+    recordType: "subject",
+    subjectName: "국어",
+    focus: "critical",
+    fileName: "김민수_현대소설_비평보고서.docx (예시)",
+    text: `[국어 심화 탐구 보고서] 현대 소설 속 인물의 소외와 공동체적 연대 고찰 - 「난장이가 쏘아올린 작은 공」을 중심으로
+
+1. 탐구 동기 및 주제 선정
+수업 시간에 현대 산업화 시기의 노동 현실을 다룬 작품을 배우며, 단순히 줄거리를 이해하는 데 그치지 않고 인물 간의 갈등이 오늘날 우리 사회의 노동 및 주거 문제와 어떻게 맞닿아 있는지 깊이 분석해 보고 싶었다.
+
+2. 텍스트 비평 및 자료 분석 과정
+작품 속 '난장이'와 세 남매의 대화를 발췌하여 시점과 서술 태도의 변화를 비교 분석하였다. 특히 단편적인 인물 비판을 넘어, 산업화 과정에서 소외된 계층이 겪는 구조적 모순을 당대 사회 통계 자료 및 신문 기사와 교차 검토하며 객관적인 근거를 찾고자 노력하였다. 또한 모둠 토의 과정에서 다른 친구들이 제시한 '개인의 무기력함'이라는 해석에 대해, 인물들이 끝까지 가족 간의 유대와 희망을 놓지 않으려 했다는 텍스트 내 상징을 근거로 제시하며 논리적으로 반론하고 균형 잡힌 시각을 조율하였다.
+
+3. 느낀 점 및 성찰
+이번 보고서를 작성하며 문학 작품은 단순한 허구가 아니라 시대의 아픔을 비추는 거울이라는 사실을 깨달았다. 타인의 처지에 깊이 공감하고 비판적 읽기 역량을 기를 수 있었으며, 앞으로도 사회 현상을 다각도로 살피며 공동체의 약자를 배려하는 태도를 실천하고자 한다.`
+  },
+  social: {
+    studentId: "20108",
+    studentName: "이서연",
+    recordType: "subject",
+    subjectName: "통합사회",
+    focus: "academic",
+    fileName: "이서연_다문화사회_불평등_탐구보고서.hwpx (예시)",
+    text: `[통합사회 탐구 보고서] 지역사회 다문화 가정의 교육 격차 실태와 포용적 대안 탐색
+
+1. 문제 제기
+우리 지역의 다문화 가구 비율이 꾸준히 증가하고 있음에도 불구하고, 뉴스와 일상 속에서는 여전히 문화적 편견과 언어 장벽으로 인한 학습 격차 문제가 반복되고 있음에 주목하였다.
+
+2. 조사 및 검증 활동
+최근 3년간 교육부 및 통계청의 다문화 학생 학업 중단률과 진학 통계 자료를 수집하여 도표로 재구성하고, 단순한 수치 비교가 아니라 지역별 지원 인프라 차이와의 상관관계를 분석하였다. 또한 학교 내 학생 40명을 대상으로 다문화 인식 설문조사를 직접 설계·실시하여, 학생들이 느끼는 심리적 거리감의 주요 원인이 '소통 경험 부족'에 있음을 확인하였다. 이후 모둠원들과 협력하여 쌍방향 문화 교류 멘토링 및 다국어 안내 자료 제작이라는 실현 가능한 교내 개선 방안을 도출하였다.
+
+3. 결론 및 배운 점
+자료를 비판적으로 해석하고 설문 데이터를 검증하는 과정에서 논리적 사고력과 문제해결의 즐거움을 느꼈다. 막연한 동정이 아니라 상호 존중과 제도적 뒷받침이 진정한 사회 통합의 출발점임을 성찰하게 되었고, 민주시민으로서 공동체 문제 해결에 꾸준히 참여하고자 다짐하였다.`
+  },
+  reflection: {
+    studentId: "10521",
+    studentName: "박도현",
+    recordType: "behavior",
+    subjectName: "학급활동",
+    focus: "behavior",
+    fileName: "박도현_1학기_활동성찰보고서.txt (예시)",
+    text: `[학기말 자기 성찰 및 활동 보고서] 함께 성장하는 학급 공동체를 위한 나의 작은 실천
+
+이번 학기 학급 환경 부장으로서 1인 1역할을 맡아 매일 아침 교실 환기와 분리수거 구역 정리를 꾸준히 실천하였다. 처음에는 귀찮아하는 친구들도 있었지만, 내가 먼저 웃으며 솔선수범하고 분리수거 안내문을 보기 쉽게 직접 만들어 붙이자 점차 스스로 동참하는 친구들이 늘어났다.
+
+또한 모둠 수행평가 과정에서 의견 충돌로 분위기가 어색해졌을 때, 양쪽 친구의 이야기를 끝까지 경청하며 각자의 장점을 살릴 수 있는 역할 분담안을 제안하여 갈등을 원만히 조율하였다. 시험 기간에는 학습에 어려움을 겪는 친구에게 내가 정리한 필기 노트를 공유하고 함께 문제를 풀어주며 서로 격려하는 시간을 가졌다.
+
+이러한 경험을 통해 작은 일이라도 책임감을 가지고 끝까지 완수하는 태도가 공동체에 큰 신뢰를 준다는 것을 깨달았다. 앞으로도 주변 친구들의 마음을 세심하게 살피고 배려하며, 함께 어울려 성장할 수 있도록 노력하는 학생이 되고 싶다.`
+  }
+};
+
+// 행동 특성 및 핵심 역량 분석 사전
+const COMPETENCY_DIMENSIONS = [
+  {
+    id: "critical_logic",
+    name: "비판적·논리적 사고력",
+    behaviorTrait: "근거 기반의 분석적 태도",
+    keywords: ["비판", "논리", "타당", "근거", "반론", "모순", "분석", "검증", "인과", "쟁점", "해석", "비교", "대조", "교차", "판단", "설득", "논증"],
+    summaryPhrase: "텍스트와 사회 현상을 타당한 근거로 분석하고 논리적으로 판단함",
+    suggestedKw: "논리적 사고 능력, 비판적 분석력"
+  },
+  {
+    id: "literary_humanities",
+    name: "문학적 감수성·비평 역량",
+    behaviorTrait: "맥락 통찰 및 인문학적 공감",
+    keywords: ["문학", "소설", "화자", "서사", "인물", "갈등", "상징", "주제", "비평", "감상", "재해석", "정서", "작품", "어휘", "텍스트", "맥락"],
+    summaryPhrase: "작품의 맥락과 상징을 입체적으로 비평하며 인문학적 통찰을 드러냄",
+    suggestedKw: "문학적 비평 능력, 텍스트 맥락 파악"
+  },
+  {
+    id: "inquiry_problem",
+    name: "탐구력·문제해결 역량",
+    behaviorTrait: "끈기 있는 탐구 및 대안 모색",
+    keywords: ["탐구", "조사", "실험", "가설", "문제", "해결", "대안", "방안", "원리", "추론", "데이터", "통계", "설문", "사례", "고찰", "실태", "개선"],
+    summaryPhrase: "주체적으로 문제를 발견하고 자료 조사를 통해 실질적인 해결 방안을 모색함",
+    suggestedKw: "자기주도적 탐구력, 문제해결 역량"
+  },
+  {
+    id: "self_directed",
+    name: "자기주도성·성실한 학업 태도",
+    behaviorTrait: "주도적 실천과 자기 성찰",
+    keywords: ["스스로", "주도", "계획", "끈기", "성실", "꾸준", "심화", "독서", "참고", "노력", "성찰", "깨달", "성장", "다짐", "책임", "완수", "솔선수범"],
+    summaryPhrase: "스스로 과제를 설정해 끝까지 완수하며 배움을 성찰하는 성실한 태도를 보임",
+    suggestedKw: "자기주도적 학습 태도, 성실성과 책임감"
+  },
+  {
+    id: "collaboration_empathy",
+    name: "소통·협업 및 배려 인성",
+    behaviorTrait: "경청·갈등 중재·공동체 배려",
+    keywords: ["토론", "토의", "모둠", "협력", "협동", "소통", "경청", "배려", "조율", "공유", "발표", "함께", "공동체", "친구", "갈등", "격려", "공감", "유대"],
+    summaryPhrase: "타인의 의견을 경청하고 합리적으로 조율하며 공동체의 화합에 기여함",
+    suggestedKw: "소통 및 협업 능력, 공감과 배려심"
+  },
+  {
+    id: "media_data",
+    name: "정보 활용·미디어 리터러시",
+    behaviorTrait: "객관적 자료 검증 습관",
+    keywords: ["자료", "문헌", "사료", "기사", "뉴스", "미디어", "출처", "검토", "도표", "시각화", "수집", "통계청", "보고서", "수치"],
+    summaryPhrase: "다양한 매체와 통계 자료를 객관적으로 선별·재구성하여 활용함",
+    suggestedKw: "정보 활용 역량, 비판적 미디어 리터러시"
+  },
+  {
+    id: "creative_convergence",
+    name: "창의적·융합적 사고력",
+    behaviorTrait: "다각적 관점 및 실생활 연계",
+    keywords: ["창의", "융합", "연계", "독창", "아이디어", "설계", "제작", "시각", "관점", "재구성", "적용", "실생활", "다각"],
+    summaryPhrase: "기존 관점에 안주하지 않고 다각적인 시각을 연계하여 창의적으로 재구성함",
+    suggestedKw: "창의적 사고력, 실생활 연계 적용"
+  },
+  {
+    id: "civic_ethics",
+    name: "민주시민 의식·가치관 성찰",
+    behaviorTrait: "사회적 책임감과 포용적 태도",
+    keywords: ["윤리", "도덕", "인권", "평등", "불평등", "다문화", "환경", "지속가능", "정의", "존중", "시민", "사회", "약자", "포용", "통합"],
+    summaryPhrase: "사회적 약자와 공동체 문제에 깊은 관심을 갖고 성숙한 시민의식을 발휘함",
+    suggestedKw: "민주시민 의식, 사회적 가치 성찰"
+  }
+];
+
+function initReportDropZone() {
+  const dropZone = document.getElementById("reportDropZone");
+  if (!dropZone) return;
+
+  dropZone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropZone.classList.add("dragover");
+  });
+
+  dropZone.addEventListener("dragleave", () => {
+    dropZone.classList.remove("dragover");
+  });
+
+  dropZone.addEventListener("drop", async (e) => {
+    e.preventDefault();
+    dropZone.classList.remove("dragover");
+    const file = e.dataTransfer?.files?.[0];
+    if (file) {
+      await processUploadedReportFile(file);
+    }
+  });
+
+  document.getElementById("reportStudentId").addEventListener("input", updateReportStudentBadge);
+  document.getElementById("reportStudentName").addEventListener("input", updateReportStudentBadge);
+}
+
+function updateReportStudentBadge() {
+  const id = document.getElementById("reportStudentId").value.trim() || "-";
+  const name = document.getElementById("reportStudentName").value.trim() || "-";
+  document.getElementById("report-student-badge").textContent = `학번: ${id} / 이름: ${name}`;
+}
+
+function toggleReportSubjectField() {
+  const type = document.getElementById("reportRecordType").value;
+  const subjectGroup = document.getElementById("reportSubjectName").parentElement;
+  subjectGroup.style.display = type === "behavior" ? "none" : "flex";
+}
+
+async function handleReportFileSelect(event) {
+  const file = event.target?.files?.[0];
+  if (file) {
+    await processUploadedReportFile(file);
+  }
+}
+
+async function processUploadedReportFile(file) {
+  const ext = file.name.split('.').pop().toLowerCase();
+  if (ext === "hwp") {
+    alert("구버전 바이너리 .hwp 파일은 브라우저 보안·압축 구조상 직접 읽기가 지원되지 않습니다.\n\n한컴오피스에서 [.hwpx] 또는 [.pdf], [.txt]로 저장해 첨부하시거나, 문서 내용을 복사(Ctrl+C)해 본문 입력창에 붙여넣어 주세요.");
+    document.getElementById("reportFileInput").value = "";
+    return;
+  }
+
+  showToast(`'${file.name}' 문서를 읽는 중입니다...`);
+  try {
+    const extracted = await extractTextFromReportFile(file);
+    const cleaned = extracted.replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    if (!cleaned) {
+      alert("문서에서 텍스트를 추출하지 못했습니다. 스캔된 이미지 PDF이거나 빈 문서일 수 있습니다. 텍스트를 직접 붙여넣어 주세요.");
+      return;
+    }
+
+    document.getElementById("reportRawText").value = cleaned;
+    document.getElementById("attachedFileName").textContent = file.name;
+    document.getElementById("attachedFileMeta").textContent = `(${cleaned.length.toLocaleString()}자 추출됨)`;
+    document.getElementById("attachedFileChip").style.display = "flex";
+    showToast(`문서 텍스트 추출 완료! (${cleaned.length.toLocaleString()}자)`);
+  } catch (err) {
+    console.error("문서 파싱 오류:", err);
+    alert(`문서를 읽는 중 오류가 발생했습니다.\n(${err.message})\n\n파일 내용을 복사하여 아래 본문 칸에 직접 붙여넣으시면 바로 요약할 수 있습니다.`);
+  }
+}
+
+function clearAttachedFile() {
+  document.getElementById("reportFileInput").value = "";
+  document.getElementById("attachedFileChip").style.display = "none";
+}
+
+async function extractTextFromReportFile(file) {
+  const ext = file.name.split('.').pop().toLowerCase();
+  const buffer = await file.arrayBuffer();
+
+  if (["txt", "md", "csv", "log"].includes(ext)) {
+    let text = new TextDecoder("utf-8").decode(buffer);
+    // 한글 인코딩이 EUC-KR(ANSI)인 경우 깨짐 문자(\uFFFD) 감지 후 자동 재디코딩
+    if (text.includes("\uFFFD")) {
+      try {
+        text = new TextDecoder("euc-kr").decode(buffer);
+      } catch (_) {}
+    }
+    return text;
+  }
+
+  if (ext === "docx") {
+    return await extractDocxText(buffer);
+  }
+
+  if (ext === "hwpx") {
+    return await extractHwpxText(buffer);
+  }
+
+  if (ext === "pdf") {
+    return await extractPdfText(buffer);
+  }
+
+  throw new Error(`지원하지 않는 파일 형식(.${ext})입니다.`);
+}
+
+// 순수 JS ZIP Central Directory 파서 (오프라인 .docx / .hwpx 지원)
+async function readZipTextEntries(arrayBuffer, pathPredicate) {
+  const bytes = new Uint8Array(arrayBuffer);
+  const view = new DataView(arrayBuffer);
+  const decoder = new TextDecoder("utf-8");
+
+  // End of Central Directory (PK\x05\x06) 탐색
+  let eocdOffset = -1;
+  const minOffset = Math.max(0, bytes.length - 65557);
+  for (let i = bytes.length - 22; i >= minOffset; i--) {
+    if (view.getUint32(i, true) === 0x06054b50) {
+      eocdOffset = i;
+      break;
+    }
+  }
+  if (eocdOffset === -1) {
+    throw new Error("올바른 ZIP 기반 문서(.docx/.hwpx) 형식이 아닙니다.");
+  }
+
+  const totalEntries = view.getUint16(eocdOffset + 10, true);
+  let cdOffset = view.getUint32(eocdOffset + 16, true);
+  const results = [];
+
+  for (let idx = 0; idx < totalEntries; idx++) {
+    if (cdOffset + 46 > bytes.length || view.getUint32(cdOffset, true) !== 0x02014b50) {
+      break;
+    }
+    const method = view.getUint16(cdOffset + 10, true);
+    const compressedSize = view.getUint32(cdOffset + 20, true);
+    const nameLen = view.getUint16(cdOffset + 28, true);
+    const extraLen = view.getUint16(cdOffset + 30, true);
+    const commentLen = view.getUint16(cdOffset + 32, true);
+    const localHeaderOffset = view.getUint32(cdOffset + 42, true);
+    const fileName = decoder.decode(bytes.slice(cdOffset + 46, cdOffset + 46 + nameLen));
+    cdOffset += 46 + nameLen + extraLen + commentLen;
+
+    if (!pathPredicate(fileName)) continue;
+
+    if (view.getUint32(localHeaderOffset, true) !== 0x04034b50) continue;
+    const lhNameLen = view.getUint16(localHeaderOffset + 26, true);
+    const lhExtraLen = view.getUint16(localHeaderOffset + 28, true);
+    const dataStart = localHeaderOffset + 30 + lhNameLen + lhExtraLen;
+    const compressedBytes = bytes.slice(dataStart, dataStart + compressedSize);
+
+    let content = "";
+    if (method === 0) {
+      content = decoder.decode(compressedBytes);
+    } else if (method === 8) {
+      if (typeof DecompressionStream === "undefined") {
+        throw new Error("현재 브라우저는 내장 압축 해제를 지원하지 않습니다. 최신 크롬 또는 엣지를 사용해 주세요.");
+      }
+      const stream = new Blob([compressedBytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      content = await new Response(stream).text();
+    } else {
+      throw new Error(`지원하지 않는 압축 방식(${method})입니다.`);
+    }
+
+    results.push({ fileName, content });
+  }
+
+  return results;
+}
+
+function extractXmlParagraphText(xmlString, paragraphLocalNames, textLocalName) {
+  const doc = new DOMParser().parseFromString(xmlString, "text/xml");
+  const allElements = doc.getElementsByTagName("*");
+  const lines = [];
+
+  for (let i = 0; i < allElements.length; i++) {
+    const el = allElements[i];
+    if (paragraphLocalNames.includes(el.localName)) {
+      const descendants = el.getElementsByTagName("*");
+      let line = "";
+      for (let j = 0; j < descendants.length; j++) {
+        if (descendants[j].localName === textLocalName) {
+          line += descendants[j].textContent || "";
+        }
+      }
+      if (line.trim()) {
+        lines.push(line.trim());
+      }
+    }
+  }
+  return lines.join("\n");
+}
+
+async function extractDocxText(buffer) {
+  const entries = await readZipTextEntries(buffer, (name) => name === "word/document.xml");
+  if (!entries.length) {
+    throw new Error("DOCX 본문(word/document.xml)을 찾을 수 없습니다.");
+  }
+  return extractXmlParagraphText(entries[0].content, ["p"], "t");
+}
+
+async function extractHwpxText(buffer) {
+  const entries = await readZipTextEntries(buffer, (name) => /^Contents\/section\d+\.xml$/i.test(name));
+  if (!entries.length) {
+    throw new Error("HWPX 본문(Contents/section*.xml)을 찾을 수 없습니다.");
+  }
+  entries.sort((a, b) => a.fileName.localeCompare(b.fileName, undefined, { numeric: true }));
+  return entries.map(e => extractXmlParagraphText(e.content, ["p"], "t")).filter(Boolean).join("\n\n");
+}
+
+async function ensurePdfJsLoaded() {
+  if (window.pdfjsLib) return window.pdfjsLib;
+  await new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+    script.onload = resolve;
+    script.onerror = () => reject(new Error("오프라인 상태이거나 PDF 라이브러리 로드에 실패했습니다."));
+    document.head.appendChild(script);
+  });
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  return window.pdfjsLib;
+}
+
+async function extractPdfText(buffer) {
+  const pdfjsLib = await ensurePdfJsLoaded();
+  const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+  const pageTexts = [];
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const page = await pdf.getPage(p);
+    const content = await page.getTextContent();
+    const strings = content.items.map(item => item.str).filter(Boolean);
+    pageTexts.push(strings.join(" "));
+  }
+  return pageTexts.join("\n\n");
+}
+
+function loadSampleReport(key) {
+  const sample = SAMPLE_REPORTS[key];
+  if (!sample) return;
+  document.getElementById("reportStudentId").value = sample.studentId;
+  document.getElementById("reportStudentName").value = sample.studentName;
+  document.getElementById("reportRecordType").value = sample.recordType;
+  document.getElementById("reportSubjectName").value = sample.subjectName;
+  document.getElementById("reportFocus").value = sample.focus;
+  document.getElementById("reportRawText").value = sample.text;
+  document.getElementById("attachedFileName").textContent = sample.fileName;
+  document.getElementById("attachedFileMeta").textContent = `(${sample.text.length.toLocaleString()}자)`;
+  document.getElementById("attachedFileChip").style.display = "flex";
+  toggleReportSubjectField();
+  updateReportStudentBadge();
+  analyzeAttachedReport();
+}
+
+function resetReportAnalyzer() {
+  clearAttachedFile();
+  document.getElementById("reportRawText").value = "";
+  document.getElementById("reportSummaryDraft").value = "";
+  document.getElementById("reportExtractedKwBox").style.display = "none";
+  document.getElementById("reportCompetencyList").innerHTML = `
+    <div style="background:#f8fafc; border:1px dashed var(--border); border-radius:8px; padding:18px; text-align:center; color:var(--text-muted); font-size:0.88rem;">
+      좌측에 학생 보고서를 첨부하거나 본문을 입력한 후 <strong>[행동 특성 · 역량 드러나게 요약하기]</strong> 버튼을 누르면, 문서 속 구체적 근거와 함께 학생의 행동 특성·역량이 분석됩니다.
+    </div>`;
+  lastReportAnalysis = { keywords: "", competencies: [] };
+  updateReportStats();
+}
+
+// 학생 보고서 · 문서 분석 및 요약 실행
+async function analyzeAttachedReport() {
+  const studentId = document.getElementById("reportStudentId").value.trim();
+  const studentName = document.getElementById("reportStudentName").value.trim();
+  const recordType = document.getElementById("reportRecordType").value;
+  const subjectName = document.getElementById("reportSubjectName").value.trim() || "교과";
+  const focus = document.getElementById("reportFocus").value;
+  const rawText = document.getElementById("reportRawText").value.trim();
+
+  if (!studentId || !studentName) {
+    alert("학번과 이름을 입력해주세요.");
+    return;
+  }
+  if (rawText.length < 20) {
+    alert("분석할 보고서나 문서 내용을 20자 이상 첨부하거나 입력해 주세요.");
+    return;
+  }
+
+  updateReportStudentBadge();
+
+  const apiKey = localStorage.getItem("GEMINI_API_KEY");
+  if (apiKey) {
+    showToast("Gemini AI가 학생 보고서의 행동 특성과 역량을 분석 중입니다...");
+    try {
+      const aiResult = await callGeminiReportAnalyzer(apiKey, {
+        studentId, studentName, recordType, subjectName, focus, rawText
+      });
+      renderReportAnalysisOutput(aiResult);
+      showToast("AI 보고서 역량 분석 및 요약이 완료되었습니다!");
+      return;
+    } catch (err) {
+      console.warn("AI 보고서 분석 실패, 내장 분석 엔진으로 대체합니다:", err);
+      showToast("API 연결 불가로 내장 분석 엔진으로 즉시 요약했습니다.");
+    }
+  }
+
+  const localResult = analyzeReportLocally(rawText, { recordType, subjectName, focus });
+  renderReportAnalysisOutput(localResult);
+  showToast("보고서에서 행동 특성과 핵심 역량을 요약했습니다!");
+}
+
+function renderReportAnalysisOutput({ competencies, keywords, recordDraft }) {
+  lastReportAnalysis = { competencies, keywords };
+
+  const listEl = document.getElementById("reportCompetencyList");
+  listEl.innerHTML = competencies.map(item => `
+    <div class="competency-item">
+      <div class="competency-header">
+        <span class="competency-name">✔ ${item.name}</span>
+        <span class="competency-trait">${item.behaviorTrait}</span>
+      </div>
+      <div class="competency-evidence">
+        <strong>근거:</strong> ${item.evidence}
+      </div>
+    </div>
+  `).join("");
+
+  document.getElementById("reportExtractedKeywords").textContent = keywords;
+  document.getElementById("reportExtractedKwBox").style.display = "block";
+
+  document.getElementById("reportSummaryDraft").value = recordDraft;
+  updateReportStats();
+}
+
+// 학생의 1인칭 보고서 문장을 관찰자 시점(생기부 문체)의 자연스러운 근거 구절로 정제
+function normalizeEvidenceSentence(sentence, maxLen = 130) {
+  let s = sentence
+    .replace(/^[\d]+\.\s*/, '')
+    .replace(/^[-•*]\s*/, '')
+    .replace(/^(나는|저는|내가|제가)\s+/g, '')
+    .replace(/\b(나는|저는|내가|제가)\s+/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const replacements = [
+    [/(을|를)\s*(알게 되었|깨닫게 되었|깨달았|느꼈|배웠)다\.?$/, "을 체득하며 성찰함."],
+    [/(알게 되었|깨닫게 되었|깨달았|느꼈|배웠)다\.?$/, "을 성찰함."],
+    [/(다짐하였|다짐했|노력하고자 한)다\.?$/, "하는 실천 의지를 보임."],
+    [/(생각한|생각했|생각하였)다\.?$/, "고 판단함."],
+    [/고 싶었다\.?$/, "고자 하는 탐구 의지를 드러냄."],
+    [/(하였|했)다\.?$/, "함."],
+    [/(이었|였)다\.?$/, "임."],
+    [/(되었|됐)다\.?$/, "됨."],
+    [/([가-힣])(었|았)다\.?$/, "$1음."],
+    [/다\.?$/, "함."]
+  ];
+
+  for (const [pattern, rep] of replacements) {
+    if (pattern.test(s)) {
+      s = s.replace(pattern, rep);
+      break;
+    }
+  }
+
+  // 조사 중복 방지 (예: "을을" -> "을")
+  s = s.replace(/(을|를)\s*(을|를)/g, "$1");
+
+  if (s.length > maxLen) {
+    // 앞쪽 핵심 절을 유지하거나 쉼표 기준으로 깔끔하게 정리
+    const commaIdx = s.lastIndexOf(',', maxLen - 10);
+    if (commaIdx > 30) {
+      s = s.slice(0, commaIdx).trim() + " 등을 통해 역량을 발휘함.";
+    } else {
+      const spaceIdx = s.lastIndexOf(' ', maxLen - 8);
+      s = (spaceIdx > 25 ? s.slice(0, spaceIdx) : s.slice(0, maxLen - 8)).trim() + "…";
+    }
+  }
+  return s;
+}
+
+// 생기부 본문 삽입용 간결 절(clause) 변환 (말줄임표 없이 완결형 서술로 변환)
+function toDraftSentence(evidence, fallbackPhrase, maxLen = 88) {
+  let clean = evidence.replace(/…$/, '').trim();
+  if (clean.length > maxLen || evidence.endsWith("…")) {
+    return fallbackPhrase.replace(/[.!?]+$/, '');
+  }
+  return clean.replace(/[.!?]+$/, '');
+}
+
+// 문서 제목 / 핵심 주제 구절 추출
+function extractReportTopic(rawText) {
+  const lines = rawText.split(/\n+/).map(l => l.trim()).filter(l => l.length >= 4);
+  if (!lines.length) return "제출 보고서 주제";
+
+  let firstLine = lines[0].replace(/^\[[^\]]+\]\s*/, '').replace(/^[\d]+\.\s*/, '').trim();
+  if (firstLine.length > 36) {
+    const splitTitle = firstLine.split(/\s+-\s+|[,:]/)[0].trim();
+    firstLine = splitTitle.length >= 6 ? splitTitle : firstLine.slice(0, 32).trim();
+  }
+  return firstLine || "제출 보고서 탐구 주제";
+}
+
+function shortenTopicForKeyword(topic) {
+  if (topic.length <= 20) return topic;
+  const spaceIdx = topic.lastIndexOf(' ', 20);
+  return spaceIdx >= 6 ? topic.slice(0, spaceIdx).trim() : topic.slice(0, 18).trim();
+}
+
+// 오프라인 자연어 기반 보고서 행동 특성·역량 요약 엔진
+function analyzeReportLocally(rawText, { recordType, subjectName, focus }) {
+  const normalized = rawText.replace(/\r\n/g, '\n').trim();
+  const topic = extractReportTopic(normalized);
+  const rawLines = normalized.split(/\n+/).map(l => l.trim()).filter(Boolean);
+  const bodyWithoutTitle = rawLines.length > 1 ? rawLines.slice(1).join('\n') : normalized;
+
+  // 문장 분리 (제목·소제목 제외)
+  const sentences = bodyWithoutTitle
+    .split(/(?<=[.!?])\s+|\n+/)
+    .map(s => s.trim())
+    .filter(s => s.length >= 16 && !/^\[[^\]]+\]/.test(s) && !/^\d+\.\s*[가-힣\s·]{2,22}$/.test(s));
+
+  // 역량별 점수 산출 및 가장 관련성 높은 근거 문장 매칭 (가급적 서로 다른 근거 문장 선택)
+  const scored = COMPETENCY_DIMENSIONS.map(dim => {
+    let score = 0;
+    const matchedTerms = [];
+
+    for (const kw of dim.keywords) {
+      const matches = bodyWithoutTitle.match(new RegExp(kw, "g"));
+      if (matches) {
+        score += matches.length;
+        matchedTerms.push(kw);
+      }
+    }
+
+    if ((focus === "behavior" || recordType === "behavior") && (dim.id === "collaboration_empathy" || dim.id === "self_directed" || dim.id === "civic_ethics")) {
+      score += 2.5;
+    } else if (focus === "academic" && (dim.id === "inquiry_problem" || dim.id === "critical_logic" || dim.id === "media_data")) {
+      score += 2.5;
+    } else if (focus === "critical" && (dim.id === "literary_humanities" || dim.id === "critical_logic")) {
+      score += 2.5;
+    }
+
+    const rankedSentences = sentences
+      .map(sent => {
+        let sScore = 0;
+        for (const kw of dim.keywords) {
+          if (sent.includes(kw)) sScore += 1;
+        }
+        return { sent, sScore };
+      })
+      .filter(x => x.sScore > 0)
+      .sort((a, b) => b.sScore - a.sScore);
+
+    return {
+      ...dim,
+      score,
+      matchedTerms: [...new Set(matchedTerms)],
+      rankedSentences
+    };
+  });
+
+  scored.sort((a, b) => b.score - a.score);
+  const usedSentences = new Set();
+  const topCompetencies = scored.slice(0, 3).map(item => {
+    const unused = item.rankedSentences.find(x => !usedSentences.has(x.sent));
+    const chosen = unused || item.rankedSentences[0];
+    if (chosen) usedSentences.add(chosen.sent);
+
+    return {
+      name: item.name,
+      behaviorTrait: item.behaviorTrait,
+      evidence: chosen ? normalizeEvidenceSentence(chosen.sent) : item.summaryPhrase,
+      summaryPhrase: item.summaryPhrase,
+      suggestedKw: item.suggestedKw,
+      matchedTerms: item.matchedTerms
+    };
+  });
+
+  const extractedKeywords = [
+    shortenTopicForKeyword(topic),
+    ...topCompetencies.map(c => c.suggestedKw.split(',')[0].trim()),
+    topCompetencies[0]?.behaviorTrait
+  ].filter(Boolean).filter((v, idx, arr) => arr.indexOf(v) === idx).join(", ");
+
+  // 300~400자 생기부 문안 합성
+  const c1 = topCompetencies[0];
+  const c2 = topCompetencies[1];
+  const c3 = topCompetencies[2];
+  const topicQuoted = `'${topic}'`;
+
+  let intro = "";
+  if (recordType === "behavior" || focus === "behavior") {
+    intro = `제출한 활동 기록과 평소 생활에서 ${attachJosa(c1.behaviorTrait, "이/가")} 돋보이며, 맡은 바 책임을 다하고 공동체와 조화롭게 소통하는 성숙한 태도를 지닌 학생임.`;
+  } else {
+    intro = `${subjectName} 학습 과정에서 높은 지적 호기심과 성실함을 바탕으로, ${attachJosa(c1.behaviorTrait, "을/를")} 발휘하며 주도적으로 탐구 활동에 임함.`;
+  }
+
+  function toConnectiveClause(clause) {
+    return clause
+      .replace(/드러냄$/, "드러내고")
+      .replace(/보임$/, "보이며")
+      .replace(/함$/, "하고")
+      .replace(/임$/, "이며")
+      .replace(/됨$/, "되며")
+      .replace(/([가-힣])음$/, "$1고");
+  }
+
+  const ev1 = toDraftSentence(c1.evidence, c1.summaryPhrase, 92);
+  const ev2 = toConnectiveClause(toDraftSentence(c2.evidence, c2.summaryPhrase, 84));
+
+  const mid1 = `특히 ${topicQuoted} 관련 보고서를 통해 ${ev1}.`;
+  const mid2 = `또한 ${ev2} ${attachJosa(c2.name, "과/와")} ${attachJosa(c3.name, "을/를")} 균형 있게 발휘함.`;
+  const outcome = `이처럼 자료와 경험을 깊이 있게 성찰하고 논리적으로 재구성하는 역량이 우수하여, 앞으로도 주도적인 성장과 발전이 기대됨.`;
+
+  let draft = [intro, mid1, mid2, outcome].join(' ').replace(/\s+/g, ' ').trim();
+
+  // 405자 초과 시 mid2를 간결하게 압축해 300~400자 유지
+  if (draft.length > 405) {
+    const compactMid2 = `이를 통해 ${attachJosa(c2.name, "과/와")} ${attachJosa(c3.name, "을/를")} 균형 있게 발휘함.`;
+    draft = [intro, mid1, compactMid2, outcome].join(' ').replace(/\s+/g, ' ').trim();
+  }
+  if (draft.length > 410) {
+    const fallbackMid1 = `특히 ${topicQuoted} 탐구 보고서에서 ${c1.summaryPhrase.replace(/[.!?]+$/, '')}.`;
+    const compactMid2 = `이를 통해 ${attachJosa(c2.name, "과/와")} ${attachJosa(c3.name, "을/를")} 균형 있게 발휘함.`;
+    draft = [intro, fallbackMid1, compactMid2, outcome].join(' ').replace(/\s+/g, ' ').trim();
+  }
+  if (draft.length < 300) {
+    draft += ` 보고서 전반에 드러난 진지한 문제의식과 끈기 있는 실천력이 돋보임.`;
+  }
+
+  return {
+    competencies: topCompetencies,
+    keywords: extractedKeywords,
+    recordDraft: draft
+  };
+}
+
+// Gemini API 기반 보고서 분석 (API 키 등록 시)
+async function callGeminiReportAnalyzer(apiKey, { studentId, studentName, recordType, subjectName, focus, rawText }) {
+  const truncatedText = rawText.length > 14000 ? rawText.slice(0, 14000) + "\n...(중략)" : rawText;
+  const prompt = `당신은 대한민국 중고등학교 학교생활기록부(생기부) 평가 및 요약 전문가입니다.
+교사가 학생에게서 받은 아래 보고서·문서를 분석하여, 학생의 **행동 특성과 핵심 역량**이 선명하게 드러나도록 요약해 주세요.
+
+[학생 및 영역 정보]
+- 학번: ${studentId}, 이름: ${studentName}
+- 반영 영역: ${recordType} (${subjectName})
+- 요약 초점: ${focus}
+
+[학생 제출 보고서 원문]
+${truncatedText}
+
+[출력 형식]
+반드시 아래 JSON 형식으로만 응답하세요 (마크다운 코드블록 없이 순수 JSON만 출력):
+{
+  "competencies": [
+    {
+      "name": "핵심 역량명 (예: 비판적·논리적 사고력)",
+      "behaviorTrait": "포착된 행동 특성 한 줄 요약 (예: 근거 기반의 분석적 태도)",
+      "evidence": "보고서 내용에 근거한 구체적 관찰 요약 1문장 (~함/~임 어조)"
+    }
+  ],
+  "keywords": "생기부 작성용 핵심 키워드 4~5개 (쉼표로 구분)",
+  "recordDraft": "교육부 생기부 규격('~함.', '~임.', '~을 보임.')에 맞춘 한글 공백 포함 300~400자 내외의 최종 생기부 요약 문안. 학생 이름 직접 호명 금지, 사교육/외부수상 등 금지사항 배제, 보고서의 실제 탐구 내용과 학생의 행동 특성·역량이 구체적으로 드러나도록 작성."
+}`;
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: {
+        temperature: 0.5,
+        maxOutputTokens: 1400
+      }
+    })
+  });
+
+  if (!response.ok) {
+    throw new Error(`API error: ${response.status}`);
+  }
+
+  const data = await response.json();
+  let rawOutput = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
+  rawOutput = rawOutput.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
+  const parsed = JSON.parse(rawOutput);
+  if (!parsed.competencies || !parsed.recordDraft) {
+    throw new Error("AI 응답 JSON 형식이 올바르지 않습니다.");
+  }
+  return parsed;
+}
+
+function copyReportSummary() {
+  copyTextToClipboard(document.getElementById("reportSummaryDraft").value);
+}
+
+function adjustReportLength(delta) {
+  adjustLengthForEditor("reportSummaryDraft", delta, updateReportStats);
+}
+
+function sendReportToSingleEditor() {
+  const draft = document.getElementById("reportSummaryDraft").value.trim();
+  if (!draft) {
+    alert("먼저 보고서 요약을 실행해 주세요.");
+    return;
+  }
+
+  document.getElementById("studentId").value = document.getElementById("reportStudentId").value.trim();
+  document.getElementById("studentName").value = document.getElementById("reportStudentName").value.trim();
+  document.getElementById("recordType").value = document.getElementById("reportRecordType").value;
+  document.getElementById("subjectName").value = document.getElementById("reportSubjectName").value.trim();
+  updateKeywordSuggestions();
+
+  if (lastReportAnalysis.keywords) {
+    document.getElementById("keywords").value = lastReportAnalysis.keywords;
+  }
+  document.getElementById("resultText").value = draft;
+  document.getElementById("student-badge").textContent =
+    `학번: ${document.getElementById("studentId").value || '-'} / 이름: ${document.getElementById("studentName").value || '-'}`;
+
+  updateStats();
+  switchTab("single");
+  showToast("보고서 요약 내용과 키워드를 단일 작성 탭으로 불러왔습니다!");
+}
+
+function saveReportToRecordList() {
+  saveRecordEntry({
+    studentId: document.getElementById("reportStudentId").value.trim(),
+    studentName: document.getElementById("reportStudentName").value.trim(),
+    recordType: document.getElementById("reportRecordType").value,
+    subjectName: document.getElementById("reportSubjectName").value.trim(),
+    keywords: lastReportAnalysis.keywords || "보고서 요약",
+    content: document.getElementById("reportSummaryDraft").value.trim()
+  });
 }
 </script>
 
